@@ -6,7 +6,12 @@ app = Flask(__name__)
 OUT = Path(__file__).parent / "audio"
 OUT.mkdir(exist_ok=True)
 
-VOICES = {"female": "bn-BD-NabanitaNeural", "male": "bn-BD-PradeepNeural"}
+VOICES = {
+    "nabanita": "bn-BD-NabanitaNeural",
+    "pradeep": "bn-BD-PradeepNeural",
+    "tanishaa": "bn-IN-TanishaaNeural",
+    "bashkar": "bn-IN-BashkarNeural"
+}
 RATES = {"-20%", "-10%", "+0%", "+10%", "+20%"}
 
 HTML = """<!doctype html><html lang='bn'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
@@ -24,7 +29,12 @@ textarea{min-height:260px;line-height:1.75;resize:vertical}.grid{display:grid;gr
 </style></head><body><main><section class='card'>
 <h1>বাংলা AI Voice Studio</h1><p class='muted'>দীর্ঘ বাংলা লেখা থেকে একটিমাত্র MP3 তৈরি করুন।</p>
 <label class='label' for='txt'>আপনার বাংলা লেখা</label><textarea id='txt' placeholder='এখানে প্রতিবেদন, গল্প বা নিবন্ধ লিখুন বা পেস্ট করুন...'></textarea>
-<div class='grid'><div><label class='label' for='voice'>বাংলা কণ্ঠ</label><select id='voice'><option value='female'>নারী কণ্ঠ · নবানীতা</option><option value='male'>পুরুষ কণ্ঠ · প্রদীপ</option></select></div>
+<div class='grid'><div><label class='label' for='voice'>বাংলা কণ্ঠ</label><select id='voice'>
+<option value='nabanita'>নারী কণ্ঠ · নবানীতা (বাংলাদেশ)</option>
+<option value='pradeep'>পুরুষ কণ্ঠ · প্রদীপ (বাংলাদেশ)</option>
+<option value='tanishaa'>নারী কণ্ঠ · তানিশা (ভারত)</option>
+<option value='bashkar'>পুরুষ কণ্ঠ · ভাস্কর (ভারত)</option>
+</select></div>
 <div><label class='label' for='rate'>কথার গতি</label><select id='rate'><option value='-20%'>ধীর</option><option value='-10%'>কিছুটা ধীর</option><option value='+0%' selected>স্বাভাবিক</option><option value='+10%'>কিছুটা দ্রুত</option><option value='+20%'>দ্রুত</option></select></div></div>
 <div class='actions'><button id='make'>একটি MP3 তৈরি করুন</button><button class='secondary' id='clear'>মুছে ফেলুন</button></div>
 <div class='status' id='status' role='status'></div><div class='progress' id='progress'><div class='bar' id='bar'></div></div>
@@ -91,7 +101,7 @@ def home():
 def tts():
     data = request.get_json(silent=True) or {}
     text = (data.get("text") or "").strip()
-    voice = data.get("voice", "female")
+    voice = data.get("voice", "nabanita")
     rate = data.get("rate", "+0%")
     if not text: return jsonify(error="লেখা খালি রাখা যাবে না।"), 400
     if len(text) > 30000: return jsonify(error="সর্বোচ্চ ৩০,০০০ অক্ষর দেওয়া যাবে।"), 400
